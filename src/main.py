@@ -15,18 +15,32 @@ valid_orders = [
     {"id": 106, "category": "electronics", "price": 8000},
 ]
 
-def validate_order(order: dict) -> bool:
-    if ("id" not in order) or ("category" not in order) or ("price" not in order):
-        return False
+def get_order_errors(order: dict) -> dict:
+    errors = {}
+    if "id" not in order:
+        errors.setdefault("id",[]).append("Missing id")
+    if "category" not in order:
+        errors.setdefault("category",[]).append("Missing category")
+    if "price" not in order:
+        errors.setdefault("price",[]).append("Missing price")
     
     order_id = order.get("id")
     category = order.get("category")
     price = order.get("price")
 
-    if (type(order_id) is not int) or (type(category) is not str) or not category.strip() or (type(price) not in (int, float)) or price <= 0:
-        return False
-    
-    return True
+    if "id" in order and type(order_id) is not int:
+        errors.setdefault("id",[]).append("Invalid id")
+    if "category" in order and (type(category) is not str or not category.strip()):
+        errors.setdefault("category",[]).append("Invalid category")
+    if "price" in order and type(price) not in (int, float):
+        errors.setdefault("price",[]).append("Invalid price")
+    if type(price) in (int, float) and price <= 0:
+        errors.setdefault("price",[]).append("Price must be greater than zero")
+
+    return errors
+
+def validate_order(order: dict) -> bool:
+    return not get_order_errors(order)
 
 def validate_list_order(orders: list[dict]) -> bool:
     for order in orders:
@@ -34,17 +48,20 @@ def validate_list_order(orders: list[dict]) -> bool:
             return False
     return True
 
-def find_invalid_orders(orders: list[dict]) -> list[dict]:
-    invalid_orders = []
+def process_orders(orders: list[dict]) -> dict:
+    result = {
+    "valid_orders": [],
+    "invalid_orders": []
+    }
     for order in orders:
         if not validate_order(order):
-            invalid_orders.append(order)
-    return invalid_orders
+            result["invalid_orders"].append({
+                "order": order,
+                "errors": get_order_errors(order)
+            })
+        else:
+            result["valid_orders"].append(order)
 
-for order in orders:
-    print(validate_order(order))
+    return result
 
-print(f"orders: {validate_list_order(orders)}")
-print(f"valid_orders: {validate_list_order(valid_orders)}")
-
-print(f"invalid_orders: {find_invalid_orders(orders)}")
+print(f"orders: {process_orders(orders)}")
