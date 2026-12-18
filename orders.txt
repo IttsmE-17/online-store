@@ -1,0 +1,4 @@
+101,electronics,25000
+102,books,1500
+103,clothes,4000
+104,furniture,12000

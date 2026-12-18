@@ -83,10 +83,46 @@ def validate_price(value):
     
     return value
 
+def read_orders(txtfile: str) -> list[str]:
+    with open(txtfile, "r", encoding="utf-8") as file:
+        lines = file.readlines()
+    return lines
 
-# print(convert_price("500"))
-# print(convert_price("unknown"))
-# print(convert_price("2500"))
-print(validate_price(500))
-print(validate_price("unknown"))
-print(validate_price(-100))
+def parse_order(line: str) -> dict:
+    order_id, category, price = line.strip().split(",")
+    return {
+        "id": int(order_id),
+        "category": category,
+        "price": int(price)
+    }
+
+def load_orders(txtfile: str) -> list[dict]:
+    orders = []
+    lines = read_orders(txtfile)
+    for line in lines:
+        order = parse_order(line)
+        orders.append(order)
+    return orders
+
+orders = [
+    {"id": 105, "category": "electronics", "price": 25000},
+    {"id": 106, "category": "books", "price": 1500},
+    {"id": 107, "category": "electronics", "price": 12000}
+]
+
+def serialize_orders(orders: list[dict]) -> list[str]:
+    serial_orders = []
+    for order in orders:
+        serial_orders.append(f"{order['id']},{order['category']},{order['price']}\n")
+    return serial_orders
+
+def save_order(order: dict) -> None:
+    with open("orders.txt", "a", encoding="utf-8") as file:
+        line = f"{order['id']},{order['category']},{order['price']}\n"
+        file.write(line)
+
+def save_orders(orders: list[dict]) -> None:
+    with open("orders.txt", "a", encoding="utf-8") as file:
+        file.writelines(serialize_orders(orders))
+
+save_orders(orders)
