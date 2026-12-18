@@ -1,9 +1,28 @@
 import pytest
-from src.main import *
+from src.main import get_order_errors, process_orders
 
-def test_order_errors() -> None:
-    order = {"id": 101, "category": "electronics", "price": 25000}
-    assert not get_order_errors(order)
+@pytest.mark.parametrize(
+    "order, expected_errors",
+    [
+        ({"id": "abc", "category": "books", "price": 100},
+         {"id": ["Invalid id"]}),
+
+        ({"id": 101, "category": "   ", "price": 100},
+         {"category": ["Invalid category"]}),
+
+        ({"id": 102, "category": "electronics", "price": -500},
+         {"price": ["Price must be greater than zero"]}),
+    ]
+)
+def test_invalid_orders(order, expected_errors) -> None:
+    assert get_order_errors(order) == expected_errors
+
+@pytest.fixture
+def valid_order():
+    return {"id": 101, "category": "book", "price": 500}
+
+def test_order_errors(valid_order) -> None:
+    assert not get_order_errors(valid_order)
 
 def test_invalid_price() -> None:
     order = {"id": 101, "category": "electronics", "price": -4000}

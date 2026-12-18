@@ -64,4 +64,29 @@ def process_orders(orders: list[dict]) -> dict:
 
     return result
 
-print(f"orders: {process_orders(orders)}")
+def convert_price(value):
+    try:
+        price = int(value)
+    except ValueError:
+        return None
+    else:
+        return price
+    finally:
+        print("Conversion attempt finished")
+
+def validate_price(value):
+    if type(value) is not int:
+        raise ValueError("Price must be an integer")
+    
+    if value <= 0:
+        raise ValueError("Price must be positive")
+    
+    return value
+
+
+# print(convert_price("500"))
+# print(convert_price("unknown"))
+# print(convert_price("2500"))
+print(validate_price(500))
+print(validate_price("unknown"))
+print(validate_price(-100))
