@@ -15,6 +15,8 @@ valid_orders = [
     {"id": 106, "category": "electronics", "price": 8000},
 ]
 
+# validating orders
+
 def get_order_errors(order: dict) -> dict:
     errors = {}
     if "id" not in order:
@@ -64,6 +66,8 @@ def process_orders(orders: list[dict]) -> dict:
 
     return result
 
+# work with exceptions
+
 def convert_price(value):
     try:
         price = int(value)
@@ -83,6 +87,8 @@ def validate_price(value):
     
     return value
 
+# working with files
+# txtfiles
 def read_orders(txtfile: str) -> list[str]:
     with open(txtfile, "r", encoding="utf-8") as file:
         lines = file.readlines()
@@ -125,4 +131,34 @@ def save_orders(orders: list[dict]) -> None:
     with open("orders.txt", "a", encoding="utf-8") as file:
         file.writelines(serialize_orders(orders))
 
-save_orders(orders)
+# csvfiles
+import csv
+
+def csv_read(csv_file: str) -> list[str]:
+    with open(csv_file, "r", encoding="utf-8") as file:
+        reader = csv.reader(file)
+        for row in reader:
+            print(row)
+
+def csv_load_orders(csv_file: str) -> list[dict]:
+    orders = []
+    with open(csv_file, "r", encoding="utf-8", newline="") as file:
+        reader = csv.DictReader(file)
+        for row in reader:
+            row["id"], row["price"] = int(row["id"]), int(row["price"])
+            orders.append(row)
+    return orders
+
+orders = [
+    {"id": 101, "category": "furniture", "price": 25000},
+    {"id": 102, "category": "books", "price": 1500},
+    {"id": 103, "category": "electronics", "price": 12000}
+
+]
+
+def save_orders_csv(csv_file: str, orders: list[dict]) -> None:
+    field_names = ["id", "category", "price"]
+    with open(csv_file, "w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=field_names)
+        writer.writeheader()
+        writer.writerows(orders)
