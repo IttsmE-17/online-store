@@ -150,10 +150,9 @@ def csv_load_orders(csv_file: str) -> list[dict]:
     return orders
 
 orders = [
-    {"id": 101, "category": "furniture", "price": 25000},
+    {"id": 101, "category": "electronics", "price": 25000},
     {"id": 102, "category": "books", "price": 1500},
-    {"id": 103, "category": "electronics", "price": 12000}
-
+    {"id": 103, "category": "clothes", "price": 4000}
 ]
 
 def save_orders_csv(csv_file: str, orders: list[dict]) -> None:
@@ -162,3 +161,34 @@ def save_orders_csv(csv_file: str, orders: list[dict]) -> None:
         writer = csv.DictWriter(file, fieldnames=field_names)
         writer.writeheader()
         writer.writerows(orders)
+
+# JSON
+import json
+def save_orders_json(filename: str, orders: list[dict]) -> None:
+    with open(filename, "w", encoding="utf-8") as file:
+        json.dump(orders, file, indent=4)
+
+
+def load_orders_json(filename: str) -> list[dict]:
+    with open(filename, "r", encoding="utf-8") as file:
+        return json.load(file)
+    
+#nested order
+orders = [
+    {
+        "id": 101,
+        "customer": {
+            "name": "Alex",
+            "email": "alex@example.com"
+        },
+        "items": [
+            {"name": "Laptop", "quantity": 1},
+            {"name": "Mouse", "quantity": 2}
+        ],
+        "paid": True
+    }
+]
+
+# save_orders_json("nested_orders.json", orders)
+order = load_orders_json("nested_orders.json")
+print(f"{order[0]["customer"]["name"]}\n{order[0]["items"][0]["name"]}, {order[0]["items"][1]["name"]}")

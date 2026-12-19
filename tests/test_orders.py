@@ -1,5 +1,5 @@
 import pytest
-from src.main import get_order_errors, process_orders
+from src.main import get_order_errors, process_orders,save_orders_json, load_orders_json
 
 @pytest.mark.parametrize(
     "order, expected_errors",
@@ -58,3 +58,42 @@ def test_process_orders() -> None:
     assert result["invalid_orders"][0]["order"]["id"] == 102
 
     assert "Price must be greater than zero" in result["invalid_orders"][0]["errors"]["price"]
+
+# json tests
+@pytest.fixture
+def json_test_file() -> str:
+    orders = [
+    {"id": 101, "category": "electronics", "price": 25000},
+    {"id": 102, "category": "books", "price": 1500},
+    {"id": 103, "category": "clothes", "price": 4000}
+    ]
+    save_orders_json("json_test_file.json", orders)
+    return "json_test_file.json"
+
+def test_load_json(json_test_file) -> None:
+    expected_orders = [
+        {'id': 101, 'category': 'electronics', 'price': 25000},
+        {'id': 102, 'category': 'books', 'price': 1500},
+        {'id': 103, 'category': 'clothes', 'price': 4000}
+        ]
+    
+    loaded_orders = load_orders_json(json_test_file)
+    assert loaded_orders == expected_orders
+
+def test_nested_orders() -> None:
+    expected_orders = [
+    {
+        "id": 101,
+        "customer": {
+            "name": "Alex",
+            "email": "alex@example.com"
+        },
+        "items": [
+            {"name": "Laptop", "quantity": 1},
+            {"name": "Mouse", "quantity": 2}
+        ],
+        "paid": True
+    }
+    ]
+    loaded_orders = load_orders_json("nested_orders.json")
+    assert loaded_orders == expected_orders

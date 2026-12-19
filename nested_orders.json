@@ -1,0 +1,20 @@
+[
+    {
+        "id": 101,
+        "customer": {
+            "name": "Alex",
+            "email": "alex@example.com"
+        },
+        "items": [
+            {
+                "name": "Laptop",
+                "quantity": 1
+            },
+            {
+                "name": "Mouse",
+                "quantity": 2
+            }
+        ],
+        "paid": true
+    }
+]
