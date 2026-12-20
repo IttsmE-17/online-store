@@ -1,0 +1,15 @@
+[
+    {
+        "id": 101,
+        "category": "electronics",
+        "price": 25000
+    },
+    {
+        "id": 102,
+        "category": "books",
+        "price": 1500
+    {
+        "id": 103,
+        "category": "clothes",
+        "price": 4000
+    }

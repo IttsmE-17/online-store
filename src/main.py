@@ -189,6 +189,52 @@ orders = [
     }
 ]
 
-# save_orders_json("nested_orders.json", orders)
-order = load_orders_json("nested_orders.json")
-print(f"{order[0]["customer"]["name"]}\n{order[0]["items"][0]["name"]}, {order[0]["items"][1]["name"]}")
+# save_orders_json("data/nested_orders.json", orders)
+# order = load_orders_json("data/nested_orders.json")
+# print(f"{order[0]["customer"]["name"]}\n{order[0]["items"][0]["name"]}, {order[0]["items"][1]["name"]}")
+
+#Pathlib
+from pathlib import Path
+
+# path = Path("data") / "orders.json"
+# print(path.exists())
+# print(path.is_file())
+# print(path.is_dir())
+
+# data_path = Path("data/orders/archive")
+# data_path.mkdir(parents=True, exist_ok=False)
+
+# file_path = Path("data/orders.json")
+# content = file_path.read_text(encoding="utf-8")
+# print(content)
+
+def prepare_storage(path: Path) -> Path:
+    path.mkdir(parents=True, exist_ok=True)
+    json_path = path / "orders.json"
+    if not json_path.is_file():
+        json_path.write_text("[]")
+    return json_path
+
+def get_storage_info(path: Path) -> dict:
+    return {
+        "exists": path.exists(),
+        "is_file": path.is_file(),
+        "is_dir": path.is_dir()
+    }
+path = Path("data/orders")
+file_path = Path("data/orders/orders.json")
+
+def safe_load_orders(file_path: Path) -> list[dict]:
+    if file_path.is_dir():
+        raise IsADirectoryError("Expected JSON file, received a directory")
+    if not file_path.exists():
+        return []
+    try:
+        with open(file_path, "r", encoding="utf-8") as file:
+                orders = json.load(file)
+    except json.JSONDecodeError:
+        return []
+    
+    return orders
+
+print(safe_load_orders(file_path))

@@ -1,5 +1,6 @@
 import pytest
-from src.main import get_order_errors, process_orders,save_orders_json, load_orders_json
+from src.main import get_order_errors, process_orders,save_orders_json, load_orders_json, safe_load_orders
+from pathlib import Path
 
 @pytest.mark.parametrize(
     "order, expected_errors",
@@ -67,8 +68,8 @@ def json_test_file() -> str:
     {"id": 102, "category": "books", "price": 1500},
     {"id": 103, "category": "clothes", "price": 4000}
     ]
-    save_orders_json("json_test_file.json", orders)
-    return "json_test_file.json"
+    save_orders_json("data_test/json_test_file.json", orders)
+    return "data_test/json_test_file.json"
 
 def test_load_json(json_test_file) -> None:
     expected_orders = [
@@ -95,5 +96,40 @@ def test_nested_orders() -> None:
         "paid": True
     }
     ]
-    loaded_orders = load_orders_json("nested_orders.json")
+    loaded_orders = load_orders_json("data_test/nested_orders.json")
+    assert loaded_orders == expected_orders
+
+def test_safe_load() -> None:
+    expected_orders = [
+    {
+        "id": 101,
+        "category": "electronics",
+        "price": 25000
+    },
+    {
+        "id": 102,
+        "category": "books",
+        "price": 1500
+    },
+    {
+        "id": 103,
+        "category": "clothes",
+        "price": 4000
+    }
+    ]
+    loaded_orders = safe_load_orders(Path("data/orders/orders.json"))
+    assert loaded_orders == expected_orders
+
+def test_isDir_error() -> None:
+    with pytest.raises(IsADirectoryError):
+        safe_load_orders(Path("data/orders"))
+
+def test_bad_json() -> None:
+    expected_orders = []
+    loaded_orders = safe_load_orders(Path("data_test/bad.json"))
+    assert loaded_orders == expected_orders
+
+def test_nonexisting_json() -> None:
+    expected_orders = []
+    loaded_orders = safe_load_orders(Path("data/prders/nonexist.json"))
     assert loaded_orders == expected_orders
