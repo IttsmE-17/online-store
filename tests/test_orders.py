@@ -1,5 +1,7 @@
 import pytest
-from src.main import get_order_errors, process_orders,save_orders_json, load_orders_json, safe_load_orders
+from src.orders.validations import get_order_errors
+from src.orders.services import process_orders
+from src.storage.json_storage import save_orders_json, load_orders_json, safe_load_orders
 from pathlib import Path
 
 @pytest.mark.parametrize(
