@@ -237,4 +237,16 @@ def safe_load_orders(file_path: Path) -> list[dict]:
     
     return orders
 
-print(safe_load_orders(file_path))
+#import practice
+import src.utils as utils
+
+prices = [100, 200, 300, 400]
+
+print(utils.calculate_total(prices))
+print(utils.get_average(prices))
+
+# from src.validators.orders import validate_price as val_prc
+# from .validators.orders import validate_price as val_prc
+from src.validators import validate_price as val_prc
+
+print(val_prc(555))
