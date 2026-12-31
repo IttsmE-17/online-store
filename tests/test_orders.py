@@ -1,5 +1,7 @@
 import pytest
-from src.main import get_order_errors, process_orders,save_orders_json, load_orders_json, safe_load_orders
+from src.orders.validations import get_order_errors
+from src.orders.services import process_orders, get_orders_summary
+from src.storage.json_storage import save_orders_json, load_orders_json, safe_load_orders
 from pathlib import Path
 
 @pytest.mark.parametrize(
@@ -133,3 +135,44 @@ def test_nonexisting_json() -> None:
     expected_orders = []
     loaded_orders = safe_load_orders(Path("data/prders/nonexist.json"))
     assert loaded_orders == expected_orders
+
+def test_normal_list() -> None:
+    expected = {
+        'total_orders': 3,
+        'total_revenue': 12000,
+        'average_price': 4000.0,
+        'categories': {'electronics': 2, 'books': 1}
+        }
+    orders = [
+        {"id": 101, "category": "electronics", "price": 2500},
+        {"id": 102, "category": "books", "price": 1500},
+        {"id": 103, "category": "electronics", "price": 8000}
+        ]
+
+    assert get_orders_summary(orders) == expected
+
+def test_blank_list() -> None:
+    orders = []
+    assert get_orders_summary(orders) == "Orders list is empty"
+
+def test_list_with_invalid() -> None:
+    orders = [
+        {"id": 101, "category": "electronics", "price": 2500},
+        {"id": 102, "category": "books", "price": -1500},
+        {"id": 103, "category": "electronics", "price": 8000}
+    ]
+
+    expected = {"price": ["Price must be greater than zero"]}
+
+    assert get_orders_summary(orders) == expected
+
+def test_list_with_multiple_invalid() -> None:
+    orders = [
+        {"id": 101, "category": "electronics", "price": 2500},
+        {"id": 102, "category": "books", "price": -1500},
+        {"id": "103", "category": "electronics", "price": 8000}
+    ]
+
+    expected = {"price": ["Price must be greater than zero"]}
+
+    assert get_orders_summary(orders) == expected

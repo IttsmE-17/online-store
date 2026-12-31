@@ -1,3 +1,5 @@
+from src.orders.validations import get_order_errors, validate_order
+from src.storage.json_storage import load_orders_json
 orders = [
     {"id": 101, "category": "electronics", "price": 25000},
     {"id": 102, "category": "books", "price": 1500},
@@ -17,54 +19,11 @@ valid_orders = [
 
 # validating orders
 
-def get_order_errors(order: dict) -> dict:
-    errors = {}
-    if "id" not in order:
-        errors.setdefault("id",[]).append("Missing id")
-    if "category" not in order:
-        errors.setdefault("category",[]).append("Missing category")
-    if "price" not in order:
-        errors.setdefault("price",[]).append("Missing price")
-    
-    order_id = order.get("id")
-    category = order.get("category")
-    price = order.get("price")
-
-    if "id" in order and type(order_id) is not int:
-        errors.setdefault("id",[]).append("Invalid id")
-    if "category" in order and (type(category) is not str or not category.strip()):
-        errors.setdefault("category",[]).append("Invalid category")
-    if "price" in order and type(price) not in (int, float):
-        errors.setdefault("price",[]).append("Invalid price")
-    if type(price) in (int, float) and price <= 0:
-        errors.setdefault("price",[]).append("Price must be greater than zero")
-
-    return errors
-
-def validate_order(order: dict) -> bool:
-    return not get_order_errors(order)
-
 def validate_list_order(orders: list[dict]) -> bool:
     for order in orders:
         if not validate_order(order):
             return False
     return True
-
-def process_orders(orders: list[dict]) -> dict:
-    result = {
-    "valid_orders": [],
-    "invalid_orders": []
-    }
-    for order in orders:
-        if not validate_order(order):
-            result["invalid_orders"].append({
-                "order": order,
-                "errors": get_order_errors(order)
-            })
-        else:
-            result["valid_orders"].append(order)
-
-    return result
 
 # work with exceptions
 
@@ -163,15 +122,6 @@ def save_orders_csv(csv_file: str, orders: list[dict]) -> None:
         writer.writerows(orders)
 
 # JSON
-import json
-def save_orders_json(filename: str, orders: list[dict]) -> None:
-    with open(filename, "w", encoding="utf-8") as file:
-        json.dump(orders, file, indent=4)
-
-
-def load_orders_json(filename: str) -> list[dict]:
-    with open(filename, "r", encoding="utf-8") as file:
-        return json.load(file)
     
 #nested order
 orders = [
@@ -208,13 +158,6 @@ from pathlib import Path
 # content = file_path.read_text(encoding="utf-8")
 # print(content)
 
-def prepare_storage(path: Path) -> Path:
-    path.mkdir(parents=True, exist_ok=True)
-    json_path = path / "orders.json"
-    if not json_path.is_file():
-        json_path.write_text("[]")
-    return json_path
-
 def get_storage_info(path: Path) -> dict:
     return {
         "exists": path.exists(),
@@ -223,30 +166,3 @@ def get_storage_info(path: Path) -> dict:
     }
 path = Path("data/orders")
 file_path = Path("data/orders/orders.json")
-
-def safe_load_orders(file_path: Path) -> list[dict]:
-    if file_path.is_dir():
-        raise IsADirectoryError("Expected JSON file, received a directory")
-    if not file_path.exists():
-        return []
-    try:
-        with open(file_path, "r", encoding="utf-8") as file:
-                orders = json.load(file)
-    except json.JSONDecodeError:
-        return []
-    
-    return orders
-
-#import practice
-import src.utils as utils
-
-prices = [100, 200, 300, 400]
-
-print(utils.calculate_total(prices))
-print(utils.get_average(prices))
-
-# from src.validators.orders import validate_price as val_prc
-# from .validators.orders import validate_price as val_prc
-from src.validators import validate_price as val_prc
-
-print(val_prc(555))
